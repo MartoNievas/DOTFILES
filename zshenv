@@ -9,7 +9,7 @@ export TERMINAL="ghostty"
 export DEBUGINFOD_URLS="https://debuginfod.archlinux.org"
 
 # Socket del agente SSH
-export SSH_AUTH_SOCK="${XDG_RUNTIME_DIR:-/run/user/$UID}/ssh-agent.socket"
+[[ -z "$SSH_AUTH_SOCK" && -S "${XDG_RUNTIME_DIR:-/run/user/$UID}/ssh-agent.socket" ]] && export SSH_AUTH_SOCK="${XDG_RUNTIME_DIR:-/run/user/$UID}/ssh-agent.socket"
 
 # PATH sin duplicados
 typeset -U path PATH

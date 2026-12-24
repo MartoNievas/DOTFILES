@@ -12,9 +12,9 @@ alias vim="nvim"
 alias lss="ls | sort"
 
 #Config rofi
-alias crofi="vim ~/.config/rofi/config.rasi"
-alias trofi="vim ~/.config/rofi/theme.rasi"
-alias colrofi="vim ~/.config/rofi/colors.rasi"
+alias crofi='vim "${XDG_CONFIG_HOME:-$HOME/.config}/rofi/config.rasi"'
+alias trofi='vim "${XDG_CONFIG_HOME:-$HOME/.config}/rofi/theme.rasi"'
+alias colrofi='vim "${XDG_CONFIG_HOME:-$HOME/.config}/rofi/colors.rasi"'
 
 # Bash config
 # Definición de Colores (ANSI)
@@ -48,18 +48,61 @@ up() {
   cd "$dir"
 }
 
-alias dot="cd ~/dotfiles"
+alias dot='cd -- "${DOTFILES_DIR:-$HOME/dotfiles}"'
 
-#Smalltalk
-if command -v xdg-user-dir >/dev/null 2>&1; then
-  _desktop_dir="$(xdg-user-dir DESKTOP)"
-else
-  _desktop_dir="$HOME/Desktop"
-  for _d in "$HOME/Desktop" "$HOME/desktop" "$HOME/Escritorio" "$HOME/escritorio"; do
-    [[ -d "$_d" ]] && { _desktop_dir="$_d"; break; }
-  done
-fi
-alias cuis="cd \"$_desktop_dir/linux64\" && (./run.sh &) && exit"
+# Rutas de usuario mediante XDG
+_martin_escritorio() {
+    local dir="${XDG_DESKTOP_DIR:-}" linea archivo
+    archivo="${XDG_CONFIG_HOME:-$HOME/.config}/user-dirs.dirs"
+    if [[ -z "$dir" ]] && command -v xdg-user-dir >/dev/null 2>&1; then
+        dir=$(xdg-user-dir DESKTOP 2>/dev/null) || dir=''
+    fi
+    if [[ -z "$dir" && -r "$archivo" ]]; then
+        while IFS= read -r linea; do
+            case "$linea" in
+                XDG_DESKTOP_DIR=\"*\")
+                    dir=${linea#*\"}
+                    dir=${dir%\"}
+                    case "$dir" in
+                        '$HOME/'*) dir="$HOME/${dir#*/}" ;;
+                    esac
+                    break ;;
+            esac
+        done < "$archivo"
+    fi
+    if [[ "$dir" != /* || ! -d "$dir" ]]; then
+        printf '%s\n' 'Configurá XDG_DESKTOP_DIR con la ruta del escritorio.' >&2
+        return 1
+    fi
+    printf '%s\n' "$dir"
+}
+
+_martin_ir_escritorio() {
+    local base
+    base=$(_martin_escritorio) || return 1
+    builtin cd -- "$base/$1"
+}
+
+_martin_smalltalk() {
+    local base carpeta programa
+    base=$(_martin_escritorio) || return 1
+    carpeta="$base/$1"
+    programa=$2
+    if [[ "$1" == cuis && ! -x "$carpeta/$programa" && -x "$base/linux64/run.sh" ]]; then
+        carpeta="$base/linux64"
+        programa=run.sh
+    fi
+    if [[ ! -x "$carpeta/$programa" ]]; then
+        printf 'Falta el lanzador %s/%s\n' "$carpeta" "$programa" >&2
+        return 1
+    fi
+    builtin cd -- "$carpeta" || return 1
+    (nohup "./$programa" </dev/null >/dev/null 2>&1 &) && exit
+}
+
+alias cursada='_martin_ir_escritorio cursada-2026'
+alias cuis='_martin_smalltalk cuis RunCuisUniversityOnLinux.sh'
+# Fin de rutas de usuario
 
 [[ -f "$HOME/.cargo/env" ]] && . "$HOME/.cargo/env"
 [[ -f "$HOME/.local/bin/env" ]] && . "$HOME/.local/bin/env"
