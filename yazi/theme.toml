@@ -1,5 +1,6 @@
 [flavor]
-use = "gruvbox-dark"
+dark = "bosque"
+light = "bosque"
 
 [icon]
 rules = []

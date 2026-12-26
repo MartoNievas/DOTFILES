@@ -71,7 +71,7 @@ zstyle ':vcs_info:git:*' formats '%F{#ff79c6}(%b)%f '
 setopt PROMPT_SUBST
 
 # Prompt con usuario, host, directorio actual (~), rama git y símbolo ❯.
-PROMPT='%F{208}%n%F{15} %F{15}%m %F{74}%~ %F{205}${vcs_info_msg_0_}%F{15}❯ %f'
+PROMPT='%F{green}%n%F{15}@%F{gray}%m %F{74}%~ %F{205}${vcs_info_msg_0_}%F{15}❯ %f'
 
 # ==============================================================================
 # 5. ATAJOS DE TECLADO (Keybindings)
@@ -214,11 +214,6 @@ alias clean='echo "--- Limpiando caché de paquetes ---" && sudo paccache -rk 2 
 # Carga plugins instalados desde los repositorios de Arch
 [[ -f /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ]] && source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
 [[ -f /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] && source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
-
-# Agrega la llave SSH ed25519 al agente si aún no está registrada
-if [[ -S "$SSH_AUTH_SOCK" && -f ~/.ssh/id_ed25519 ]] && ! ssh-add -l > /dev/null 2>&1; then
-    ssh-add ~/.ssh/id_ed25519 2>/dev/null
-fi
 
 # Carga variables o scripts de entorno local si existen
 [[ -f "$HOME/.local/bin/env" ]] && . "$HOME/.local/bin/env"
